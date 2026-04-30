@@ -41,6 +41,7 @@ builder.Services.AddDbContext<PastebinDbContext>(options =>
 
 // Register services and health checks
 builder.Services.AddScoped<IPasteService, PasteService>();
+builder.Services.AddHostedService<ExpiredPastesCleanupService>();
 builder.Services.AddHealthChecks().AddDbContextCheck<PastebinDbContext>("database");
 
 // CORS - allow Angular dev server during local development
