@@ -43,12 +43,33 @@ builder.Services.AddDbContext<PastebinDbContext>(options =>
 builder.Services.AddScoped<IPasteService, PasteService>();
 builder.Services.AddHealthChecks().AddDbContextCheck<PastebinDbContext>("database");
 
-
+// CORS - allow Angular dev server during local development
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AngularDevServer", policy =>
+    {
+        policy.WithOrigins("http://localhost:4200")
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
 
 var app = builder.Build();
 
+
+// Initialization
 if (app.Environment.IsDevelopment())
 {
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<PastebinDbContext>();
+    await db.Database.MigrateAsync();
+}
+
+
+// HTTP pipeline configuration
+if (app.Environment.IsDevelopment())
+{
+    app.UseCors("AngularDevServer");
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
