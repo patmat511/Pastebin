@@ -77,9 +77,20 @@ public class PasteService : IPasteService
         return MapToResponse(paste);
     }
 
-    public Task<bool> DeleteByCodeAsync(string code, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException();
+    public async Task<bool> DeleteByCodeAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var rowsAffected = await _db.Pastes
+            .Where(p => p.Code == code)
+            .ExecuteDeleteAsync(cancellationToken);
 
+        if (rowsAffected > 0)
+        {
+            _logger.LogInformation("Deleted paste {Code}", code);
+            return true;
+        }
+
+        return false;
+    }
     private async Task<string> GenerateUniqueCodeAsync(CancellationToken cancellationToken)
     {
         for (var attempt = 0; attempt < MaxCodeGenerationAttempts; attempt++)
