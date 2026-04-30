@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 using Pastebin.API.Data;
+using Pastebin.API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -13,6 +15,13 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<PastebinDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+
+// Register services and health checks
+builder.Services.AddScoped<IPasteService, PasteService>();
+builder.Services.AddHealthChecks().AddDbContextCheck<PastebinDbContext>("database");
+
+
+
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
@@ -20,8 +29,13 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-app.UseHttpsRedirection();
-app.UseAuthorization();
+app.MapHealthChecks("/health/live", new HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/ready");
+
 app.MapControllers();
 
 app.Run();
