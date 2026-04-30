@@ -43,8 +43,39 @@ public class PasteService : IPasteService
         return MapToResponse(paste);
     }
 
-    public Task<PasteResponse?> GetByCodeAsync(string code, CancellationToken cancellationToken = default)
-        => throw new NotImplementedException();
+    public async Task<PasteResponse?> GetByCodeAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var paste = await _db.Pastes
+            .AsNoTracking()
+            .FirstOrDefaultAsync(p => p.Code == code, cancellationToken);
+
+        if (paste is null)
+        {
+            return null;
+        }
+
+        if (paste.ExpiresAt.HasValue && paste.ExpiresAt.Value < DateTime.UtcNow)
+        {
+            _logger.LogInformation("Paste {Code} requested but already expired at {ExpiresAt}",
+                code, paste.ExpiresAt);
+            return null;
+        }
+
+        var rowsAffected = await _db.Pastes
+            .Where(p => p.Code == code)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(p => p.ViewCount, p => p.ViewCount + 1),
+                cancellationToken);
+
+        if (rowsAffected == 0)
+        {
+            _logger.LogWarning("Paste {Code} disappeared between SELECT and UPDATE", code);
+            return null;
+        }
+
+        paste.ViewCount += 1;
+        return MapToResponse(paste);
+    }
 
     public Task<bool> DeleteByCodeAsync(string code, CancellationToken cancellationToken = default)
         => throw new NotImplementedException();
