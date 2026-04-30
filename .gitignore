@@ -1,0 +1,45 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# Angular and Node
+node_modules/
+dist/
+.angular/
+npm-debug.log*
+
+# Local variables
+.env
+.env.local
+*.env
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+
+# Terraform
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+.terraform/
+.terraform.lock.hcl
+crash.log
+
+# Specific things for IDE
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Logs 
+*.log
+logs/
+
+# Test coverage 
+coverage/
+*.coverage
+TestResults/

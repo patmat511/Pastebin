@@ -1,0 +1,6 @@
+@Pastebin.API_HostAddress = http://localhost:5102
+
+GET {{Pastebin.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
