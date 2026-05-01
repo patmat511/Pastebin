@@ -72,7 +72,10 @@ if (app.Environment.IsDevelopment())
 {
     app.UseCors("AngularDevServer");
     app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapScalarApiReference(opt =>
+    {
+        opt.WithTheme(ScalarTheme.DeepSpace);
+    });
 }
 
 app.MapHealthChecks("/health/live", new HealthCheckOptions
