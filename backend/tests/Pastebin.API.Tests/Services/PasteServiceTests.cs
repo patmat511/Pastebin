@@ -185,4 +185,34 @@ public class PasteServiceTests
         Assert.NotNull(third);
         Assert.Equal(3, third.ViewCount);
     }
+
+    [Fact]
+    public async Task DeleteByCodeAsync_WhenPasteExists_ShouldReturnTrueAndRemovePaste()
+    {
+        await using var db = CreateInMemoryContext();
+        var sut = CreateSut(db);
+
+        var created = await sut.CreateAsync(new CreatePasteRequest
+        {
+            Content = "to be deleted",
+            ExpiresIn = "never"
+        });
+
+        var deleteResult = await sut.DeleteByCodeAsync(created.Code);
+        var afterDelete = await sut.GetByCodeAsync(created.Code);
+
+        Assert.True(deleteResult);
+        Assert.Null(afterDelete);
+    }
+
+    [Fact]
+    public async Task DeleteByCodeAsync_WhenPasteDoesNotExist_ShouldReturnFalse()
+    {
+        await using var db = CreateInMemoryContext();
+        var sut = CreateSut(db);
+
+        var result = await sut.DeleteByCodeAsync("nonexist");
+
+        Assert.False(result);
+    }
 }
