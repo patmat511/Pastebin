@@ -1,0 +1,43 @@
+# Build outputs
+node_modules/
+dist/
+.angular/
+out-tsc/
+
+# Coverage / test results
+coverage/
+test-results/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Local env
+.env
+.env.local
+*.env
+!.env.example
+
+# Documentation
+README.md
+
+# Docker files
+Dockerfile
+.dockerignore
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor configs
+.editorconfig
