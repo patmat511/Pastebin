@@ -1,0 +1,36 @@
+# Build outputs
+**/bin/
+**/obj/
+
+# Test outputs
+**/TestResults/
+**/coverage/
+**/*.coverage
+
+# IDE
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+
+# Git 
+.git/
+.gitignore
+.gitattributes
+
+# Documentation 
+README.md
+*.md
+
+# Local secrets 
+.env
+.env.local
+*.env
+!.env.example
+
+# Docker files 
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
