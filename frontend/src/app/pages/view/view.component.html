@@ -1,0 +1,56 @@
+<div class="container">
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="message">Loading...</div>
+    }
+
+    @case ('not-found') {
+      <div class="message">
+        <h1>Paste not found</h1>
+        <p>This paste does not exist or has expired.</p>
+        <a routerLink="/" class="link">Create a new paste</a>
+      </div>
+    }
+
+    @case ('error') {
+      <div class="message error">
+        <h1>Something went wrong</h1>
+        <a routerLink="/" class="link">Back to home</a>
+      </div>
+    }
+
+    @case ('loaded') {
+      @if (paste(); as p) {
+        <header class="paste-header">
+          <div class="paste-meta">
+            <span class="badge">{{ p.language }}</span>
+            <span class="meta-item">{{ p.viewCount }} views</span>
+            <span class="meta-item">created {{ p.createdAt | date:'short' }}</span>
+            @if (p.expiresAt) {
+              <span class="meta-item">expires {{ p.expiresAt | date:'short' }}</span>
+            }
+          </div>
+
+          <div class="paste-actions">
+            <button class="btn btn-sm" (click)="copyToClipboard(p.content)">
+              Copy
+            </button>
+            <a [href]="rawUrl(p.code)" target="_blank" class="btn btn-sm">
+              Raw
+            </a>
+            <button
+              class="btn btn-sm btn-danger"
+              (click)="delete(p.code)"
+              [disabled]="isDeleting()"
+            >
+              Delete
+            </button>
+            <a routerLink="/" class="btn btn-sm">New paste</a>
+          </div>
+        </header>
+
+        <pre class="paste-content"><code>{{ p.content }}</code></pre>
+      }
+    }
+  }
+</div>

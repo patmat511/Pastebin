@@ -1,0 +1,64 @@
+<div class="container">
+  <header class="page-header">
+    <h1>Pastebin</h1>
+    <p class="subtitle">Share code snippets and text. Public, ephemeral.</p>
+  </header>
+
+  <form (ngSubmit)="submit()" class="paste-form">
+    <div class="form-row">
+      <label for="language">Language</label>
+      <input
+        id="language"
+        name="language"
+        type="text"
+        [(ngModel)]="language"
+        placeholder="plaintext, csharp, python..."
+        [disabled]="isSubmitting()"
+      />
+    </div>
+
+    <div class="form-row">
+      <label for="expiresIn">Expiration</label>
+      <select
+        id="expiresIn"
+        name="expiresIn"
+        [(ngModel)]="expiresIn"
+        [disabled]="isSubmitting()"
+      >
+        @for (option of expirationOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-row form-row-stretch">
+      <label for="content">Content</label>
+      <textarea
+        id="content"
+        name="content"
+        [(ngModel)]="content"
+        placeholder="Paste your text or code here..."
+        spellcheck="false"
+        [disabled]="isSubmitting()"
+      ></textarea>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="error-banner">{{ errorMessage() }}</div>
+    }
+
+    <div class="form-actions">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        [disabled]="isSubmitting()"
+      >
+        @if (isSubmitting()) {
+          Creating...
+        } @else {
+          Create paste
+        }
+      </button>
+    </div>
+  </form>
+</div>
