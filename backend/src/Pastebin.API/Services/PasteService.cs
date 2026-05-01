@@ -27,6 +27,7 @@ public class PasteService : IPasteService
 
         var paste = new Paste
         {
+            Id = Guid.NewGuid(),
             Code = code,
             Content = request.Content,
             Language = request.Language,

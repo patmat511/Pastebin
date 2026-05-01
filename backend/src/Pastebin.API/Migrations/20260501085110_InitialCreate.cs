@@ -15,13 +15,13 @@ namespace Pastebin.API.Migrations
                 name: "pastes",
                 columns: table => new
                 {
-                    id = table.Column<Guid>(type: "uuid", nullable: false, defaultValueSql: "gen_random_uuid()"),
+                    id = table.Column<Guid>(type: "uuid", nullable: false),
                     code = table.Column<string>(type: "character varying(8)", maxLength: 8, nullable: false),
                     content = table.Column<string>(type: "text", nullable: false),
                     language = table.Column<string>(type: "character varying(50)", maxLength: 50, nullable: false, defaultValue: "plaintext"),
                     view_count = table.Column<int>(type: "integer", nullable: false, defaultValue: 0),
                     expires_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: true),
-                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false, defaultValueSql: "NOW()")
+                    created_at = table.Column<DateTime>(type: "timestamp with time zone", nullable: false)
                 },
                 constraints: table =>
                 {

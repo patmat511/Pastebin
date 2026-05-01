@@ -22,8 +22,7 @@ public class PastebinDbContext : DbContext
             entity.HasKey(p => p.Id);
 
             entity.Property(p => p.Id)
-                .HasColumnName("id")
-                .HasDefaultValueSql("gen_random_uuid()");
+                .HasColumnName("id");
 
             entity.Property(p => p.Code)
                 .HasColumnName("code")
@@ -49,8 +48,7 @@ public class PastebinDbContext : DbContext
                 .HasColumnName("expires_at");
 
             entity.Property(p => p.CreatedAt)
-                .HasColumnName("created_at")
-                .HasDefaultValueSql("NOW()");
+                .HasColumnName("created_at");
         });
     }
 }

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Pastebin.API.Data;
 using Pastebin.API.DTOs;
 using Pastebin.API.Services;
+using Microsoft.Data.Sqlite;
 
 namespace Pastebin.API.Tests.Services;
 
@@ -10,11 +11,17 @@ public class PasteServiceTests
 {
     private static PastebinDbContext CreateInMemoryContext()
     {
+        var connection = new SqliteConnection("DataSource=:memory:");
+        connection.Open();
+
         var options = new DbContextOptionsBuilder<PastebinDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .UseSqlite(connection)
             .Options;
 
-        return new PastebinDbContext(options);
+        var context = new PastebinDbContext(options);
+        context.Database.EnsureCreated();
+
+        return context;
     }
 
     private static PasteService CreateSut(PastebinDbContext db)
@@ -104,5 +111,78 @@ public class PasteServiceTests
         var expected = before.AddHours(expectedHoursFromNow);
         var diff = Math.Abs((result.ExpiresAt.Value - expected).TotalSeconds);
         Assert.True(diff < 5, $"Expected {expected}, got {result.ExpiresAt.Value}, diff={diff}s");
+    }
+
+    [Fact]
+    public async Task GetByCodeAsync_WhenPasteExists_ShouldReturnPaste()
+    {
+        await using var db = CreateInMemoryContext();
+        var sut = CreateSut(db);
+
+        var created = await sut.CreateAsync(new CreatePasteRequest
+        {
+            Content = "hello world",
+            Language = "csharp",
+            ExpiresIn = "never"
+        });
+
+        var result = await sut.GetByCodeAsync(created.Code);
+
+        Assert.NotNull(result);
+        Assert.Equal(created.Code, result.Code);
+        Assert.Equal("hello world", result.Content);
+        Assert.Equal("csharp", result.Language);
+    }
+
+    [Fact]
+    public async Task GetByCodeAsync_WhenPasteDoesNotExist_ShouldReturnNull()
+    {
+        await using var db = CreateInMemoryContext();
+        var sut = CreateSut(db);
+
+        var result = await sut.GetByCodeAsync("nonexist");
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetByCodeAsync_WhenPasteIsExpired_ShouldReturnNull()
+    {
+        await using var db = CreateInMemoryContext();
+        var sut = CreateSut(db);
+
+        db.Pastes.Add(new Pastebin.API.Models.Paste
+        {
+            Code = "expired1",
+            Content = "old content",
+            Language = "plaintext",
+            ExpiresAt = DateTime.UtcNow.AddHours(-1),
+            CreatedAt = DateTime.UtcNow.AddDays(-1)
+        });
+        await db.SaveChangesAsync();
+
+        var result = await sut.GetByCodeAsync("expired1");
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetByCodeAsync_ShouldIncrementViewCount()
+    {
+        await using var db = CreateInMemoryContext();
+        var sut = CreateSut(db);
+
+        var created = await sut.CreateAsync(new CreatePasteRequest
+        {
+            Content = "test",
+            ExpiresIn = "never"
+        });
+
+        await sut.GetByCodeAsync(created.Code);
+        await sut.GetByCodeAsync(created.Code);
+        var third = await sut.GetByCodeAsync(created.Code);
+
+        Assert.NotNull(third);
+        Assert.Equal(3, third.ViewCount);
     }
 }
