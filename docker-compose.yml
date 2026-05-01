@@ -26,11 +26,22 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT}
       ConnectionStrings__DefaultConnection: "Host=${DB_HOST};Port=${DB_PORT};Database=${DB_NAME};Username=${DB_USER};Password=${DB_PASSWORD}"
-    ports:
-      - "${BACKEND_PORT}:8080"
+    expose:
+      - "8080"
     depends_on:
       postgres:
         condition: service_healthy
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: pastebin-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT}:8080"
+    depends_on:
+      - backend
 
 volumes:
   postgres_data:
