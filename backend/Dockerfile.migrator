@@ -1,0 +1,15 @@
+FROM mcr.microsoft.com/dotnet/sdk:9.0-bookworm-slim
+
+WORKDIR /src
+
+RUN dotnet tool install --global dotnet-ef --version 9.0.0
+ENV PATH="${PATH}:/root/.dotnet/tools"
+
+COPY src/Pastebin.API/Pastebin.API.csproj src/Pastebin.API/
+RUN dotnet restore src/Pastebin.API/Pastebin.API.csproj
+
+COPY src/Pastebin.API/ src/Pastebin.API/
+
+# Default: apply migrations
+WORKDIR /src/src/Pastebin.API
+ENTRYPOINT ["dotnet", "ef", "database", "update", "--no-build"]
