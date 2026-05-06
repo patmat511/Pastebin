@@ -1,0 +1,65 @@
+# Production overrides for AWS EKS deployment.
+
+# Image registry 
+# Set via --set during deploy with actual ECR URL.
+# Example: 123456789.dkr.ecr.eu-central-1.amazonaws.com/
+imageRegistry: ""
+
+# Backend
+backend:
+  image:
+    tag: ""  # Set via --set with git SHA at deploy time
+    pullPolicy: IfNotPresent
+
+  replicas: 2
+
+  resources:
+    requests:
+      memory: "256Mi"
+      cpu: "250m"
+    limits:
+      memory: "512Mi"
+      cpu: "1000m"
+
+# Frontend
+frontend:
+  image:
+    tag: ""  # Set via --set with git SHA
+    pullPolicy: IfNotPresent
+
+  replicas: 2
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu: "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "500m"
+
+# Migration 
+migration:
+  image:
+    tag: ""  # Set via --set with git SHA
+    pullPolicy: IfNotPresent
+
+# Database 
+database:
+  host: ""  # Set via --set with RDS endpoint
+
+# Ingress
+# Production uses AWS Load Balancer Controller (creates ALB).
+ingress:
+  className: "alb"
+  host: ""  # Set via --set with production domain
+
+  tlsEnabled: true
+  tlsSecretName: ""
+
+  annotations:
+    kubernetes.io/ingress.class: alb
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP": 80}, {"HTTPS": 443}]'
+    alb.ingress.kubernetes.io/ssl-redirect: '443'
+    # Certificate ARN injected via --set during deploy
