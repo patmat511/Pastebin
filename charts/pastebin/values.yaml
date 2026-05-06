@@ -50,6 +50,15 @@ frontend:
       memory: "128Mi"
       cpu: "200m"
 
+# Migration job
+migration:
+  enabled: true
+
+  image:
+    repository: pastebin-migrator
+    tag: dev
+    pullPolicy: IfNotPresent
+
 # Database configuration 
 # In production this is replaced with AWS RDS endpoint.
 # For local minikube it is expected that the user will install Postgres separately
