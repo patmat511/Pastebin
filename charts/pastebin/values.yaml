@@ -1,0 +1,76 @@
+# Default values for pastebin chart.
+# This is used for local/dev environments (minikube).
+# Production overrides are in values-prod.yaml.
+
+# Image registry
+# When deploying to AWS, this becomes the ECR URL.
+# imageRegistry: ""
+
+# Backend configuration
+backend:
+  image:
+    repository: pastebin-backend
+    tag: dev
+    pullPolicy: IfNotPresent
+
+  replicas: 1
+
+  service:
+    port: 8080
+    targetPort: 8080
+
+  resources:
+    requests:
+      memory: "128Mi"
+      cpu:  "100m"
+    limits:
+      memory: "256Mi"
+      cpu: "500m"  
+
+  aspnetcoreEnvironment: "Production"
+
+# Frontend configuration 
+frontend:
+  image:
+    repository: pastebin-frontend
+    tag: dev
+    pullPolicy: IfNotPresent
+
+  replicas: 1
+
+  service:
+    port: 80
+    targetPort: 8080
+
+  resources:
+    requests:
+      memory: "64Mi"
+      cpu: "50m"
+    limits:
+      memory: "128Mi"
+      cpu: "200m"
+
+# Database configuration 
+# In production this is replaced with AWS RDS endpoint.
+# For local minikube it is expected that the user will install Postgres separately
+# (e.g. via bitnami/postgresql chart) or run it in docker-compose alongside.
+database:
+  host: "host.minikube.internal"
+  port: 5432
+  name: "pastebin"
+  user: "pastebin_user"
+  password: ""
+
+# Ingress configuration 
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "pastebin.local"
+
+  # TLS is disabled for local development.
+  # In production, set tlsEnabled: true and configure certificate ARN.
+  tlsEnabled: false
+
+  # Annotations differ between minikube nginx-ingress and AWS Load Balancer Controller.
+  # These defaults work for minikube. Production overrides in values-prod.yaml.
+  annotations: {}
