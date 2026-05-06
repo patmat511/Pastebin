@@ -73,4 +73,6 @@ ingress:
 
   # Annotations differ between minikube nginx-ingress and AWS Load Balancer Controller.
   # These defaults work for minikube. Production overrides in values-prod.yaml.
+  tlsEnabled: ""
+
   annotations: {}
