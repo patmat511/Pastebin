@@ -70,6 +70,10 @@ database:
   user: "pastebin_user"
   password: ""
 
+  # If set, Helm will not create a Secret. Useful when secret is managed
+  # externally (e.g. by External Secrets Operator with AWS Secrets Manager).
+  existingSecret: ""
+
 # Ingress configuration 
 ingress:
   enabled: true
