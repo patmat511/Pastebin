@@ -1,0 +1,34 @@
+# Terraform local state
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+
+# Terraform cache directory
+.terraform/
+.terraform.tfstate.lock.info
+
+# Terraform variable files 
+*.tfvars
+!*.tfvars.example
+
+# Crash logs
+crash.log
+crash.*.log
+
+# Plan output files 
+*.tfplan
+*.tfplan.*
+
+# Sensitive overrides
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration files
+.terraformrc
+terraform.rc
+
+# Mac/Windows
+.DS_Store
+Thumbs.db
