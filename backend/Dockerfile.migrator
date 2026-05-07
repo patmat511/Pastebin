@@ -12,4 +12,4 @@ COPY src/Pastebin.API/ src/Pastebin.API/
 
 # Default: apply migrations
 WORKDIR /src/src/Pastebin.API
-ENTRYPOINT ["dotnet", "ef", "database", "update", "--no-build"]
+ENTRYPOINT ["dotnet", "ef", "database", "update"]
