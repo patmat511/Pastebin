@@ -34,13 +34,13 @@ spec:
               value: {{ .Values.backend.aspnetcoreEnvironment | quote }}
             - name: ASPNETCORE_URLS
               value: "http://+:{{ .Values.backend.service.targetPort }}"
-            - name: ConnectionStrings__DefaultConnection
-              value: "Host={{ .Values.database.host }};Port={{ .Values.database.port }};Database={{ .Values.database.name }};Username={{ .Values.database.user }};Password=$(DB_PASSWORD)"
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "pastebin.fullname" . }}-database
+                  name: {{ .Values.database.existingSecret | default (printf "%s-database" (include "pastebin.fullname" .)) }}
                   key: password
+            - name: ConnectionStrings__DefaultConnection
+              value: "Host={{ .Values.database.host }};Port={{ .Values.database.port }};Database={{ .Values.database.name }};Username={{ .Values.database.user }};Password=$(DB_PASSWORD)"
           resources:
             {{- toYaml .Values.backend.resources | nindent 12 }}
           livenessProbe:

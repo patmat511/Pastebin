@@ -24,13 +24,13 @@ spec:
           image: "{{ .Values.imageRegistry }}{{ .Values.migration.image.repository }}:{{ .Values.migration.image.tag }}"
           imagePullPolicy: {{ .Values.migration.image.pullPolicy }}
           env:
-            - name: ConnectionStrings__DefaultConnection
-              value: "Host={{ .Values.database.host }};Port={{ .Values.database.port }};Database={{ .Values.database.name }};Username={{ .Values.database.user }};Password=$(DB_PASSWORD)"
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "pastebin.fullname" . }}-database
+                  name: {{ .Values.database.existingSecret | default (printf "%s-database" (include "pastebin.fullname" .)) }}
                   key: password
+            - name: ConnectionStrings__DefaultConnection
+              value: "Host={{ .Values.database.host }};Port={{ .Values.database.port }};Database={{ .Values.database.name }};Username={{ .Values.database.user }};Password=$(DB_PASSWORD)"
           resources:
             requests:
               memory: "256Mi"
