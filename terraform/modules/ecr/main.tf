@@ -3,6 +3,7 @@ resource "aws_ecr_repository" "this" {
 
   name                 = "${var.name_prefix}-${each.key}"
   image_tag_mutability = "MUTABLE"
+  force_delete         = true # only for dev!
 
   image_scanning_configuration {
     scan_on_push = true
