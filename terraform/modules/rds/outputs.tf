@@ -32,3 +32,8 @@ output "security_group_id" {
   description = "RDS security group ID"
   value       = aws_security_group.rds.id
 }
+
+output "identifier" {
+  description = "RDS instance identifier for CloudWatch metrics"
+  value       = aws_db_instance.this.identifier
+}
